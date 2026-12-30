@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="앱테크 런처">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>앱테크 런처</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #6B7078;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --green-soft: rgba(21, 128, 61, 0.12);
+    --amber: #B45309;
+    --amber-soft: rgba(180, 83, 9, 0.12);
+    --red: #B91C1C;
+    --red-soft: rgba(185, 28, 28, 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B0B6C2;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-soft: rgba(74, 222, 128, 0.16);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --red: #F87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero {
+    background: #14181F;
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .date {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: rgba(255,255,255,.72);
+  }
+  .count {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .count span {
+    font-size: 18px;
+    font-weight: 500;
+    color: rgba(255,255,255,.7);
+    margin-left: 4px;
+  }
+  .reset-btn {
+    border: 0;
+    background: rgba(255,255,255,.14);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .track {
+    height: 7px;
+    background: rgba(255,255,255,.2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    width: 0%;
+    background: #FFFFFF;
+    border-radius: 999px;
+    transition: width 200ms ease-out;
+  }
+  .quick {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .quick::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .card-title {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 8px 2px;
+  }
+  .row.hidden { display: none; }
+  .row.done .name {
+    color: var(--quiet);
+    text-decoration: line-through;
+  }
+  .chk {
+    appearance: none;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 1.5px solid var(--quiet);
+    background: transparent;
+    color: var(--on-key);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    cursor: pointer;
+  }
+  .chk[aria-checked="true"] {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .chk svg { width: 15px; height: 15px; opacity: 0; }
+  .chk[aria-checked="true"] svg { opacity: 1; }
+  .body {
+    flex: 1 1 auto;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .name {
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .meta {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .tag-green { background: var(--green-soft); color: var(--green); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-red { background: var(--red-soft); color: var(--red); }
+  .go {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .go:active { transform: scale(.96); }
+  .note {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+    padding: 0 4px;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="date" id="date-label">오늘의 앱테크</p>
+        <p class="count"><strong id="done">0</strong><span id="total">/ 17 완료</span></p>
+      </div>
+      <button type="button" class="reset-btn" id="reset">초기화</button>
+    </div>
+    <div class="track"><div class="fill" id="bar"></div></div>
+  </section>
+
+  <nav class="quick">
+    <button type="button" class="pill active" data-f="all">전체</button>
+    <button type="button" class="pill" data-f="todo">남은 것만</button>
+    <a class="pill" href="https://appchicken.co.kr/apptech">오늘 퀴즈정답 ↗</a>
+    <a class="pill" href="https://appchicken.co.kr/naverpay">N페이 클릭모음 ↗</a>
+  </nav>
+
+  <section class="card">
+    <h2 class="card-title">금융·카드 앱 바로열기 (Safari 기준)</h2>
+
+    <div class="row" data-id="hana-life">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="하나원큐 슬기로운금융생활"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">하나원큐 슬기로운금융생활</div><div class="meta">12/30 정답: X · hanapush</div></div>
+      <a class="go" href="https://mbp.hanabank.com/oneqplus.jsp?MENUM/mbp/resource/html/BCUS/BCUS13/BCUS1392078.html">열기</a>
+    </div>
+
+    <div class="row" data-id="hana-soccer">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="하나원큐 축구퀴즈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">하나원큐 축구퀴즈</div><div class="meta">12/30 정답: 4. 동전 · hanapush</div></div>
+      <a class="go" href="https://mbp.hanabank.com/oneqplus.jsp?MENUM/mbp/resource/html/LLFN/LLFN11/LLFN1101001.html">열기</a>
+    </div>
+
+    <div class="row" data-id="ssol">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="슈퍼SOL 출석퀴즈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">슈퍼SOL 출석퀴즈 (03시)</div><div class="meta">12/30 정답: O · supersol</div></div>
+      <a class="go" href="https://nssol.shinhan.com/link.html?pr_id=SP1328S0001F01&amp;prdCode=2312160013">열기</a>
+    </div>
+
+    <div class="row" data-id="sol-base">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="신한 SOL 야구퀴즈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">신한 SOL 야구퀴즈</div><div class="meta">12/30 정답: 27미터 · shinhansol</div></div>
+      <a class="go" href="https://nsol.shinhan.com/link.html?pr_id=CO0101S0010F01">열기</a>
+    </div>
+
+    <div class="row" data-id="kb-tree">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="KB스타뱅킹 머니트리"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">KB스타뱅킹 머니트리</div><div class="meta">물주기·관심주기 (0·8·16시)</div></div>
+      <a class="go" href="https://obank.kbstar.com/quics?page=C041244&amp;scheme=kbbank&amp;pageid=D016648">열기</a>
+    </div>
+
+    <div class="row" data-id="kb-pay">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="KB Pay 오늘의 퀴즈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">KB Pay 이벤트·퀴즈 (10시)</div><div class="meta">12/30 정답: 굿바이 2026 · 힌트 먼저</div></div>
+      <a class="go" href="https://webpay.kbcard.com/kbpay.jsp?eventID=840">열기</a>
+    </div>
+
+    <div class="row" data-id="kakao-ai">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="카카오뱅크 AI·OX퀴즈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">카카오뱅크 AI·OX퀴즈</div><div class="meta">12/30 AI: 급커브 · OX: O</div></div>
+      <a class="go" href="https://kakaobank.onelink.me/0qMi/jcwk0sbz">열기</a>
+    </div>
+
+    <div class="row" data-id="kakao-att">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="카카오뱅크 매일출석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">카카오뱅크 매일출석</div><div class="meta">매일 출석 현금 받기</div></div>
+      <a class="go" href="https://kakaobank.onelink.me/0qMi/18lpi3ef">열기</a>
+    </div>
+
+    <div class="row" data-id="monimo">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="모니모 매일3P"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">모니모 매일3P <span class="tag tag-amber">월말 전환</span></div><div class="meta">젤리는 말일 23:59 소멸 → 모니머니</div></div>
+      <a class="go" href="https://q.samsungcard.com/PntcltMi?p=C261120001">열기</a>
+    </div>
+
+    <div class="row" data-id="toss">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="토스 행운복권"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">토스 행운복권 <span class="tag tag-red">출금 10%</span></div><div class="meta">결제·포인트 사용이 유리</div></div>
+      <a class="go" href="https://toss.im/_m/byx7tht">열기</a>
+    </div>
+
+    <div class="row" data-id="kiwoom">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="키움증권 출석"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">키움증권 출석 (1~20P)</div><div class="meta">영웅문S# 실행</div></div>
+      <a class="go" href="https://invest.kiwoom.com/inv/mts/4950">열기</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">만보기 (걷기 적립)</h2>
+
+    <div class="row" data-id="walk-toss">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="토스 만보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">토스 만보기</div><div class="meta">자정 전 수령 · 미수령 시 소멸</div></div>
+      <a class="go" href="https://toss.im/_m/3Eo3K8jc">열기</a>
+    </div>
+
+    <div class="row" data-id="walk-9988">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="손목닥터 9988"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">손목닥터 9988 <span class="tag tag-green">서울페이</span></div><div class="meta">8,000보 달성 · 앱스토어 경유 열기</div></div>
+      <a class="go" href="https://apps.apple.com/kr/app/%EC%86%90%EB%AA%A9%EB%8B%A5%ED%84%B09988/id6456750933">열기</a>
+    </div>
+
+    <div class="row" data-id="walk-kakaopay">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="카카오페이 만보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">카카오페이 만보기</div><div class="meta">1천·5천·1만보 · 카카오페이포인트</div></div>
+      <a class="go" href="https://link.kakaopay.com/p/pedometer?min_version=2.11.0&amp;url=https%3A%2F%2Ffest.kakao.com%2Fpedometer%3Ft_src%3Dpayapp%26t_ch%3Dpayhome_service%26t_obj%3Dpedometer">열기</a>
+    </div>
+
+    <div class="row" data-id="walk-tmap">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="티맵 만보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">티맵 만보기</div><div class="meta">TMAP 홈 실행 → 만보기 · 1P=1원</div></div>
+      <a class="go" href="https://www.tmap.co.kr/tmap2/mobile/tmap.jsp?scheme=tmap&amp;host=main">열기</a>
+    </div>
+
+    <div class="row" data-id="walk-monimo">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="모니모 걷기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">모니모 걷기 (5,000보) <span class="tag tag-amber">12/31 젤리</span></div><div class="meta">23:59 전 수령 · 다음 달 챌린지 사전 신청</div></div>
+      <a class="go" href="https://q.samsungcard.com/PntcltMi?p=C261120001">열기</a>
+    </div>
+
+    <div class="row" data-id="walk-cashwalk">
+      <button type="button" class="chk" role="checkbox" aria-checked="false" aria-label="캐시워크"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="body"><div class="name">캐시워크</div><div class="meta">1만보 최대 100캐시 · 앱 직접 수령</div></div>
+      <a class="go" href="https://cashwalk.com/">안내</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">외부 모음 &amp; 내역</h2>
+    <div class="row">
+      <div class="body" style="cursor:default;">
+        <div class="name">네이버페이 포인트 내역</div>
+        <div class="meta">적립·소멸 내역 확인</div>
+      </div>
+      <a class="go" href="https://point.pay.naver.com/pointshistory/list?category=all">내역</a>
+    </div>
+  </section>
+
+  <p class="note">
+    사용법: Safari에서 연 뒤 하단 공유 버튼 → <strong>홈 화면에 추가</strong>. 체크는 자정마다 자동으로 새로 시작됩니다.
+  </p>
+</main>
+<script>
+(function () {
+  var d = new Date(Date.now() + 9 * 3600 * 1000);
+  var today = d.toISOString().slice(0, 10);
+  var days = ['일','월','화','수','목','금','토'];
+  var dt = new Date(today + 'T12:00:00+09:00');
+  var p = today.split('-');
+  document.getElementById('date-label').textContent = Number(p[1]) + '월 ' + Number(p[2]) + '일(' + days[dt.getUTCDay()] + ') · 앱테크 런처';
+
+  var rows = Array.prototype.slice.call(document.querySelectorAll('.row[data-id]'));
+  var doneEl = document.getElementById('done');
+  var totalEl = document.getElementById('total');
+  var barEl = document.getElementById('bar');
+  var filter = 'all';
+
+  function key(id) { return 'at_' + today + '_' + id; }
+  function render() {
+    var done = 0;
+    rows.forEach(function (r) {
+      var on = localStorage.getItem(key(r.dataset.id)) === '1';
+      if (on) done++;
+      r.classList.toggle('done', on);
+      r.querySelector('.chk').setAttribute('aria-checked', on ? 'true' : 'false');
+      r.classList.toggle('hidden', filter === 'todo' && on);
+    });
+    doneEl.textContent = String(done);
+    totalEl.textContent = '/ ' + rows.length + ' 완료';
+    barEl.style.width = (rows.length ? Math.round(done / rows.length * 100) : 0) + '%';
+  }
+  function toggle(r) {
+    var k = key(r.dataset.id);
+    if (localStorage.getItem(k) === '1') localStorage.removeItem(k);
+    else localStorage.setItem(k, '1');
+    render();
+  }
+  rows.forEach(function (r) {
+    r.querySelector('.chk').addEventListener('click', function () { toggle(r); });
+    r.querySelector('.body').addEventListener('click', function () { toggle(r); });
+    r.querySelector('.go').addEventListener('click', function () {
+      localStorage.setItem(key(r.dataset.id), '1');
+      setTimeout(render, 200);
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll('button.pill')).forEach(function (b) {
+    b.addEventListener('click', function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('button.pill').forEach(function (x) {
+        x.classList.toggle('active', x === b);
+      });
+      render();
+    });
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    rows.forEach(function (r) { localStorage.removeItem(key(r.dataset.id)); });
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
